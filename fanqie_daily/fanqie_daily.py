@@ -458,9 +458,10 @@ def collect(args) -> Path:
                     LOG.error('%s: %s', target['source_url'], error)
     if not rows and not errors:
         errors.append({'error':'所有分类均未返回书目，未发布空快照。'})
-    detail_failures = collector.enrich(rows) if not errors else []
+    detail_failures = collector.enrich(rows) if rows else []
     finished = datetime.now(CN_TZ)
-    if finished.date() != started.date():
+    midnight_crossed = finished.date() != started.date()
+    if midnight_crossed:
         errors.append({'error': '采集跨过北京时间零点，请重新采集以保证日期一致。'})
     try:
         version = importlib.metadata.version('fanqie-radar')
@@ -468,12 +469,16 @@ def collect(args) -> Path:
         version = 'source tree'
     snapshot = {'schema_version': 1, 'date': started.date().isoformat(), 'timezone': 'Asia/Shanghai', 'captured_at': finished.isoformat(timespec='seconds'), 'complete': not errors, 'demo': False, 'source': {'project':'WindXRan/fanqie-radar', 'version':version, 'integration_reference_commit':UPSTREAM_COMMIT}, 'requested_scope': {'channels': args.channels, 'ranks':args.ranks, 'categories':args.categories, 'per_category_limit':args.limit, 'details':args.details}, 'targets':target_results, 'coverage':coverage_for(rows), 'errors':errors, 'detail_failures':detail_failures, 'records':rows}
     snapshot['source']['rank_basis'] = 'public_web_app2503'
-    if errors:
+    allow_partial = getattr(args, 'allow_partial', False)
+    partial_ok = allow_partial and bool(rows) and not midnight_crossed
+    if errors and not partial_ok:
         path = args.data_dir / 'failures' / f"failed_{finished.strftime('%Y%m%d_%H%M%S')}.json"
         atomic_json(path, snapshot)
         raise RuntimeError(f'有 {len(errors)} 个分类榜失败，未覆盖正式快照。诊断已保存：{path}')
     path = args.data_dir / f"daily_{started.strftime('%Y%m%d')}.json"
     atomic_json(path, snapshot)
+    if errors:
+        LOG.warning('部分分类失败，已按 --allow-partial 发布其余 %d 行；缺口见快照 errors', len(rows))
     LOG.info('快照已保存：%s，%d 行，%d 本', path, len(rows), len({identity(r) for r in rows}))
     return path
 
@@ -896,6 +901,7 @@ def main(argv=None):
             p.add_argument('--ranks',nargs='+',choices=list(RANKS),default=list(RANKS))
             p.add_argument('--categories',nargs='*',default=[])
             p.add_argument('--extra-targets',type=Path)
+            p.add_argument('--allow-partial',action='store_true',help='个别分类失败时仍发布其余数据（快照 complete=false，缺口记入 errors）')
         if command == 'import':
             p.add_argument('--input-dir',type=Path,required=True)
             p.add_argument('--replace',action='store_true')
