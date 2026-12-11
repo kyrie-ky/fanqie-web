@@ -1,0 +1,9 @@
+{
+  "schema_version":1,"date":"2026-12-10","complete":true,"demo":false,
+  "captured_at":"2026-12-10T09:00:00+08:00",
+  "records":[
+    {"channel":"male","rank_type":"new","category":"都市高武","rank":15,"title":"云端黑马甲","author":"作者甲","book_id":"8001","url":"https://fanqienovel.com/page/8001","rating":9.2,"favorites":12000,"word_count":200000,"reads":50000,"tags":["系统","高武"],"intro":"云端测试书甲的简介。","status":"连载中"},
+    {"channel":"female","rank_type":"new","category":"古代言情","rank":8,"title":"云端女频书","author":"作者乙","book_id":"8002","url":"https://fanqienovel.com/page/8002","rating":9.0,"favorites":21000,"word_count":260000,"reads":60000,"tags":["穿越","甜宠"],"intro":"云端测试书乙的简介。","status":"连载中"},
+    {"channel":"short","rank_type":"read","category":"悬疑推理","rank":5,"title":"云端短篇","author":"作者丙","book_id":"8003","url":"https://fanqienovel.com/page/8003","rating":8.8,"favorites":8000,"word_count":70000,"reads":30000,"tags":["悬疑","推理"],"intro":"云端测试书丙的简介。","status":"已完结"}
+  ]
+}

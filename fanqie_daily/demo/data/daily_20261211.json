@@ -1,0 +1,208 @@
+{
+  "schema_version": 1,
+  "date": "2026-12-11",
+  "complete": true,
+  "demo": true,
+  "coverage": [
+    {
+      "channel": "male",
+      "rank_type": "new",
+      "rows": 6,
+      "status": "有数据"
+    },
+    {
+      "channel": "male",
+      "rank_type": "rising",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "male",
+      "rank_type": "read",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "female",
+      "rank_type": "new",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "female",
+      "rank_type": "rising",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "female",
+      "rank_type": "read",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "short",
+      "rank_type": "new",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "short",
+      "rank_type": "rising",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "short",
+      "rank_type": "read",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    }
+  ],
+  "records": [
+    {
+      "channel": "male",
+      "rank_type": "new",
+      "category": "测试分类1",
+      "category_id": "1",
+      "source_url": "",
+      "rating": null,
+      "favorites": null,
+      "shelf_time": null,
+      "tags": [
+        "系统",
+        "重生"
+      ],
+      "intro": "重生后觉醒系统，从小人物逆袭。此条仅用于验证日报，不是真实作品。",
+      "url": "",
+      "book_id": "",
+      "status": "连载中",
+      "metadata_url": "",
+      "title": "演示：在读达标",
+      "author": "测试作者1",
+      "rank": 5,
+      "reads": 70000,
+      "word_count": 300000
+    },
+    {
+      "channel": "male",
+      "rank_type": "new",
+      "category": "测试分类2",
+      "category_id": "2",
+      "source_url": "",
+      "rating": null,
+      "favorites": null,
+      "shelf_time": null,
+      "tags": [
+        "系统",
+        "重生"
+      ],
+      "intro": "重生后觉醒系统，从小人物逆袭。此条仅用于验证日报，不是真实作品。",
+      "url": "",
+      "book_id": "",
+      "status": "连载中",
+      "metadata_url": "",
+      "title": "演示：排名达标",
+      "author": "测试作者2",
+      "rank": 15,
+      "reads": 81000,
+      "word_count": 180000
+    },
+    {
+      "channel": "male",
+      "rank_type": "new",
+      "category": "测试分类3",
+      "category_id": "3",
+      "source_url": "",
+      "rating": null,
+      "favorites": null,
+      "shelf_time": null,
+      "tags": [
+        "系统",
+        "重生"
+      ],
+      "intro": "重生后觉醒系统，从小人物逆袭。此条仅用于验证日报，不是真实作品。",
+      "url": "",
+      "book_id": "",
+      "status": "连载中",
+      "metadata_url": "",
+      "title": "演示：超字数不入选",
+      "author": "测试作者3",
+      "rank": 1,
+      "reads": 90000,
+      "word_count": 300001
+    },
+    {
+      "channel": "male",
+      "rank_type": "new",
+      "category": "测试分类4",
+      "category_id": "4",
+      "source_url": "",
+      "rating": null,
+      "favorites": null,
+      "shelf_time": null,
+      "tags": [
+        "系统",
+        "重生"
+      ],
+      "intro": "重生后觉醒系统，从小人物逆袭。此条仅用于验证日报，不是真实作品。",
+      "url": "",
+      "book_id": "",
+      "status": "连载中",
+      "metadata_url": "",
+      "title": "演示：字数缺失不入选",
+      "author": "测试作者4",
+      "rank": 2,
+      "reads": 90000,
+      "word_count": null
+    },
+    {
+      "channel": "male",
+      "rank_type": "new",
+      "category": "测试分类5",
+      "category_id": "5",
+      "source_url": "",
+      "rating": null,
+      "favorites": null,
+      "shelf_time": null,
+      "tags": [
+        "系统",
+        "重生"
+      ],
+      "intro": "重生后觉醒系统，从小人物逆袭。此条仅用于验证日报，不是真实作品。",
+      "url": "",
+      "book_id": "",
+      "status": "连载中",
+      "metadata_url": "",
+      "title": "演示：在读下降",
+      "author": "测试作者5",
+      "rank": 4,
+      "reads": 40000,
+      "word_count": 120000
+    },
+    {
+      "channel": "male",
+      "rank_type": "new",
+      "category": "测试分类6",
+      "category_id": "6",
+      "source_url": "",
+      "rating": null,
+      "favorites": null,
+      "shelf_time": null,
+      "tags": [
+        "系统",
+        "重生"
+      ],
+      "intro": "重生后觉醒系统，从小人物逆袭。此条仅用于验证日报，不是真实作品。",
+      "url": "",
+      "book_id": "",
+      "status": "连载中",
+      "metadata_url": "",
+      "title": "演示：新上榜",
+      "author": "测试作者6",
+      "rank": 1,
+      "reads": 90000,
+      "word_count": 100000
+    }
+  ]
+}

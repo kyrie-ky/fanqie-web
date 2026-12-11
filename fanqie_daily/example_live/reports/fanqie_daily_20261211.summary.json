@@ -1,0 +1,66 @@
+{
+  "report": "fanqie_daily_20261211.xlsx",
+  "snapshot_date": "2026-12-11",
+  "baseline_date": null,
+  "rows": 2202,
+  "unique_books": 2202,
+  "potential_rows": 0,
+  "potential_books": 0,
+  "coverage": [
+    {
+      "channel": "male",
+      "rank_type": "new",
+      "rows": 552,
+      "status": "有数据"
+    },
+    {
+      "channel": "male",
+      "rank_type": "rising",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "male",
+      "rank_type": "read",
+      "rows": 570,
+      "status": "有数据"
+    },
+    {
+      "channel": "female",
+      "rank_type": "new",
+      "rows": 540,
+      "status": "有数据"
+    },
+    {
+      "channel": "female",
+      "rank_type": "rising",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "female",
+      "rank_type": "read",
+      "rows": 540,
+      "status": "有数据"
+    },
+    {
+      "channel": "short",
+      "rank_type": "new",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "short",
+      "rank_type": "rising",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    },
+    {
+      "channel": "short",
+      "rank_type": "read",
+      "rows": 0,
+      "status": "未采集/来源未提供"
+    }
+  ],
+  "hotword_method": "未安装jieba，仅使用标签和内置题材词典的文档频次"
+}
