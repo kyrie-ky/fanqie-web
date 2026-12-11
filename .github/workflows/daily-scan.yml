@@ -1,0 +1,84 @@
+name: daily-scan
+
+# ============================================================
+# 九指·番茄扫版工作台 v1.1.0 每日自动采集
+# 零服务器：GitHub Actions 定时跑 Python 采集，结果提交回仓库，
+# Cloudflare Pages 检测到提交后自动重新部署。
+# ============================================================
+
+on:
+  schedule:
+    # GitHub Actions 按 UTC 计时；01:10 UTC = 北京时间 09:10
+    - cron: '10 1 * * *'
+  workflow_dispatch: {}   # 允许在 Actions 页面手动触发（首次验收用）
+
+permissions:
+  contents: write         # 允许工作流把 JSON 提交回仓库
+
+concurrency:
+  group: daily-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 安装 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: fanqie_daily/requirements.txt
+
+      - name: 安装上游 fanqie-radar（锁定提交，避免上游变更导致静默错误）
+        run: |
+          git clone https://github.com/WindXRan/fanqie-radar.git "$RUNNER_TEMP/fanqie-radar"
+          git -C "$RUNNER_TEMP/fanqie-radar" checkout 4a6bc83ae98aaaccf9baf19ef3a36052473401bb
+          python -m pip install --upgrade pip
+          python -m pip install "$RUNNER_TEMP/fanqie-radar"
+
+      - name: 安装本地增强依赖
+        run: python -m pip install -r fanqie_daily/requirements.txt
+
+      - name: 每日采集（公开榜单；short 模式减少逐本详情请求以控制时长）
+        run: |
+          python fanqie_daily/fanqie_daily.py collect \
+            --data-dir snapshots \
+            --details short
+
+      - name: 同步最新两份快照到工作台数据目录
+        run: |
+          set -euo pipefail
+          mkdir -p data
+          mapfile -t snaps < <(find snapshots -maxdepth 1 -name 'daily_*.json' | sort)
+          if [ "${#snaps[@]}" -lt 1 ]; then
+            echo "未找到任何 daily_*.json 快照" >&2
+            exit 1
+          fi
+          cp "${snaps[-1]}" data/today.json
+          if [ "${#snaps[@]}" -ge 2 ]; then
+            cp "${snaps[-2]}" data/yesterday.json
+            echo "today <- ${snaps[-1]}; yesterday <- ${snaps[-2]}"
+          else
+            echo "仅有一份快照（首日基线），暂不生成 yesterday.json"
+          fi
+
+      - name: 提交并推送快照
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add snapshots data
+          if git diff --cached --quiet; then
+            echo "数据无变化，跳过提交"
+          else
+            git commit -m "chore(data): 每日扫榜快照 $(date -u +%Y-%m-%d)"
+            git push
+          fi
