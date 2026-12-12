@@ -22,7 +22,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 30
     defaults:
       run:
         shell: bash
@@ -47,12 +47,11 @@ jobs:
       - name: 安装本地增强依赖
         run: python -m pip install -r fanqie_daily/requirements.txt
 
-      - name: 每日采集（榜单全量 + 每榜前 10 本补详情；详情失败不影响榜单发布）
+      - name: 每日采集（公开榜单；none 模式只采榜单页，稳定快速；简介/字数/在读由榜单接口自带）
         run: |
           python fanqie_daily/fanqie_daily.py collect \
             --data-dir snapshots \
             --details none \
-            --detail-top 10 \
             --allow-partial
 
       - name: 同步最新两份快照到工作台数据目录
