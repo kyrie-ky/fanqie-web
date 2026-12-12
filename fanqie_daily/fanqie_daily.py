@@ -396,11 +396,27 @@ class Collector:
             if row['book_id']:
                 groups[row['book_id']].append(row)
         failures = []
-        if self.args.details == 'none':
+        detail_top = getattr(self.args, 'detail_top', 0) or 0
+        # 折中模式：每个频道×榜单×分类只补名次靠前的 N 本，避免逐本详情请求超时
+        top_ids = None
+        if detail_top > 0:
+            top_ids = set()
+            scoped = defaultdict(list)
+            for row in rows:
+                if row['book_id']:
+                    scoped[(row['channel'], row['rank_type'], row['category'])].append(row)
+            for scope_rows in scoped.values():
+                for row in sorted(scope_rows, key=lambda r: (r.get('rank') or 9999))[:detail_top]:
+                    top_ids.add(row['book_id'])
+        if self.args.details == 'none' and top_ids is None:
             return failures
-        for index, (book_id, group) in enumerate(groups.items(), 1):
+        processed = 0
+        for book_id, group in groups.items():
+            if top_ids is not None and book_id not in top_ids:
+                continue
             if self.args.details == 'short' and not any(r['word_count'] is None or r['word_count'] <= 300000 for r in group):
                 continue
+            processed += 1
             url = validate_url(f'https://fanqienovel.com/page/{book_id}', 'page')
             try:
                 _, state = self.state(url)
@@ -424,8 +440,8 @@ class Collector:
             except Exception as error:
                 failures.append({'book_id': book_id, 'url': url, 'error': str(error)})
                 LOG.warning('详情补齐失败 %s: %s', book_id, error)
-            if index % 25 == 0:
-                LOG.info('详情补齐 %d/%d', index, len(groups))
+            if processed % 25 == 0:
+                LOG.info('详情补齐已处理 %d 本（候选 %d）', processed, len(top_ids) if top_ids is not None else len(groups))
         return failures
 
 
@@ -467,7 +483,7 @@ def collect(args) -> Path:
         version = importlib.metadata.version('fanqie-radar')
     except importlib.metadata.PackageNotFoundError:
         version = 'source tree'
-    snapshot = {'schema_version': 1, 'date': started.date().isoformat(), 'timezone': 'Asia/Shanghai', 'captured_at': finished.isoformat(timespec='seconds'), 'complete': not errors, 'demo': False, 'source': {'project':'WindXRan/fanqie-radar', 'version':version, 'integration_reference_commit':UPSTREAM_COMMIT}, 'requested_scope': {'channels': args.channels, 'ranks':args.ranks, 'categories':args.categories, 'per_category_limit':args.limit, 'details':args.details}, 'targets':target_results, 'coverage':coverage_for(rows), 'errors':errors, 'detail_failures':detail_failures, 'records':rows}
+    snapshot = {'schema_version': 1, 'date': started.date().isoformat(), 'timezone': 'Asia/Shanghai', 'captured_at': finished.isoformat(timespec='seconds'), 'complete': not errors, 'demo': False, 'source': {'project':'WindXRan/fanqie-radar', 'version':version, 'integration_reference_commit':UPSTREAM_COMMIT}, 'requested_scope': {'channels': args.channels, 'ranks':args.ranks, 'categories':args.categories, 'per_category_limit':args.limit, 'details':args.details, 'detail_top': getattr(args,'detail_top',0)}, 'targets':target_results, 'coverage':coverage_for(rows), 'errors':errors, 'detail_failures':detail_failures, 'records':rows}
     snapshot['source']['rank_basis'] = 'public_web_app2503'
     allow_partial = getattr(args, 'allow_partial', False)
     partial_ok = allow_partial and bool(rows) and not midnight_crossed
@@ -897,6 +913,7 @@ def main(argv=None):
             p.add_argument('--timeout',type=int,default=20)
             p.add_argument('--retries',type=int,choices=range(0,4),default=2)
             p.add_argument('--details',choices=['all','short','none'],default='all')
+            p.add_argument('--detail-top',type=int,choices=range(0,31),default=0,metavar='0..30',help='每榜仅对前 N 本补详情（0=关闭；与 --details none 搭配做折中增强）')
             p.add_argument('--channels',nargs='+',choices=list(CHANNELS),default=list(CHANNELS))
             p.add_argument('--ranks',nargs='+',choices=list(RANKS),default=list(RANKS))
             p.add_argument('--categories',nargs='*',default=[])
